@@ -244,20 +244,13 @@ Create a webhook in **Server Settings > Integrations > Webhooks**.
 
 Create an [Incoming Webhook](https://api.slack.com/messaging/webhooks) in your Slack workspace.
 
-#### Ntfy
-
-| Secret | Value |
-|---|---|
-| `NTFY_URL` | `https://ntfy.sh/your-topic` or your self-hosted instance |
-
-See [ntfy.sh](https://ntfy.sh) for setup.
-
 #### Telegram
 
 | Secret | Value |
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | `123456:ABC-DEF...` |
 | `TELEGRAM_CHAT_ID` | `-100123456789` |
+| `TELEGRAM_THREAD_ID` | `42` (optional: forum topic to post in) |
 
 Create a bot via [@BotFather](https://t.me/BotFather) and get your chat ID via [@userinfobot](https://t.me/userinfobot).
 
@@ -283,12 +276,10 @@ gh secret set DISCORD_WEBHOOK_URL --body "https://discord.com/api/webhooks/..."
 # Slack
 gh secret set SLACK_WEBHOOK_URL --body "https://hooks.slack.com/services/..."
 
-# Ntfy
-gh secret set NTFY_URL --body "https://ntfy.sh/your-topic"
-
 # Telegram
 gh secret set TELEGRAM_BOT_TOKEN --body "123456:ABC-DEF..."
 gh secret set TELEGRAM_CHAT_ID --body "-100123456789"
+gh secret set TELEGRAM_THREAD_ID --body "42"   # optional
 
 # Email
 gh secret set SMTP_SERVER --body "smtp.gmail.com"

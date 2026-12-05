@@ -52,28 +52,11 @@ jobs:
             '{attachments: [{title: $title, text: $text, color: $color}]}')
           curl -sS -f -H "Content-Type: application/json" -d "$payload" "$WEBHOOK_URL"
 
-      - name: Ntfy
-        env:
-          NTFY_URL: ${{ secrets.NTFY_URL }}
-          TITLE: ${{ inputs.title }}
-          MESSAGE: ${{ inputs.message }}
-          STATUS: ${{ inputs.status }}
-        run: |
-          set -euo pipefail
-          [ -z "$NTFY_URL" ] && echo "NTFY_URL not set, skipping" && exit 0
-          priority=$( [ "$STATUS" = "success" ] && echo "default" || echo "high" )
-          tags=$( [ "$STATUS" = "success" ] && echo "white_check_mark" || echo "x" )
-          curl -sS -f \
-            -H "Title: $TITLE" \
-            -H "Priority: $priority" \
-            -H "Tags: $tags" \
-            -d "$MESSAGE" \
-            "$NTFY_URL"
-
       - name: Telegram
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
           TITLE: ${{ inputs.title }}
           MESSAGE: ${{ inputs.message }}
         run: |
@@ -83,7 +66,9 @@ jobs:
           payload=$(jq -n \
             --arg chat_id "$CHAT_ID" \
             --arg text "$text" \
-            '{chat_id: $chat_id, text: $text, parse_mode: "HTML"}')
+            --arg thread_id "${THREAD_ID:-}" \
+            '{chat_id: $chat_id, text: $text, parse_mode: "HTML"}
+             + (if $thread_id != "" then {message_thread_id: ($thread_id | tonumber)} else {} end)')
           curl -sS -f -H "Content-Type: application/json" \
             -d "$payload" \
             "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage"
